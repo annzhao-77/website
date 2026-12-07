@@ -1,0 +1,47 @@
+---
+title: "How Accurately Can We Predict Home Sale Prices in Philadelphia?"
+date: 2026-12-06
+categories: [Python, machine learning, housing]
+---
+
+Living in Philadelphia made me interested in the city's housing market. When looking at a desirable place to live, I would first consider its location and how much space it offers. I wanted to know how well these details could predict its sale price. The question I want to focus on is: **How accurately can we predict Philadelphia home sale prices from location and property characteristics?** I compare linear regression with two machine-learning methods, then investigate where their predictions still fall short.
+
+## Data and methods
+
+I downloaded Philadelphia's [Office of Property Assessment (OPA) data](https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/) on December 5, 2026. The snapshot contains about 584,000 property records. I selected homes classified as single family with recorded sales in 2020–2025. Each record describes a property and its recorded sale.
+
+I kept prices between $10,000 and $2 million and living areas between 300 and 10,000 square feet. The lower price limit excludes some nominal-price transfers. I excluded vacant land and conflicting residential descriptions such as apartment conversions or mixed office/store properties. I removed records with missing values in any of the predictors. I also excluded homes with zero living area, zero lot area, or no bathrooms. However, I kept homes with zero bedrooms because they may have no separate bedroom. I also kept homes with no garage.
+
+The final sample has **63,612 properties**. Its median price is $250,000, and living areas range from 313 to 9,608 square feet. The model uses 12 predictors: ZIP code, living area, lot area, bedrooms, bathrooms, stories, garage spaces, house age, building type, central air, and sale year and month. I convert categorical variables into indicators and predict the recorded dollar price.
+
+After cleaning, I split the data by sale year: 43,942 homes from 2020–2023 for training, 9,828 from 2024 for validation, and 9,842 from 2025 for testing. These are approximately 69%, 15%, and 15% of the sample. This tests predictions for a later year instead of mixing earlier and later sales randomly.
+
+My benchmark is linear regression, using the same predictors as the machine-learning models. Random Forest averages predictions from many trees trained on randomized samples. Gradient Boosting adds trees sequentially to correct errors in earlier predictions. I fit all three in Python using scikit-learn.
+
+I tried four settings for each tree model. For Random Forest, I varied the maximum tree depth (12 or 20) and the minimum number of observations per leaf (5 or 20). For Gradient Boosting, I varied the learning rate (0.05 or 0.1) and the maximum number of leaves per tree (15 or 31). I chose settings and the preferred tree model based on the lowest 2024 validation MAE, then refitted all three models on 2020–2024. MAE is the average absolute prediction error in dollars. I also report RMSE, which gives more weight to large errors.
+
+## Results and interpretation
+
+The table shows the selected settings and performance on the same 2025 test homes.
+
+{{< include results/_metrics.md >}}
+
+Gradient Boosting had the lowest validation MAE and also performed best on both test measures. Its MAE was about 13.4% lower than linear regression's. Allowing more complex relationships between the predictors improved accuracy, but an average error of $71,761 is still substantial for someone evaluating one home.
+
+To understand that error, I grouped the test homes by their actual sale prices. The left panel shows the size of the errors. The right panel shows their direction: positive values mean overestimation, and negative values mean underestimation.
+
+![Gradient Boosting errors by actual sale price. Each group is labeled with its number of test homes.](results/errors_by_price.png)
+
+Errors were smaller for homes selling for $100,000–$500,000. For the 201 homes selling for at least $1 million, MAE reached $436,899, with prices generally underestimated. These homes made up only about 2% of the test sample but 46.5% of its total squared error, helping explain the large RMSE. At the other end, homes below $50,000 were overestimated by about $99,025 on average. Some low-price sales may involve transfers between relatives or homes needing major repairs. Our predictors may not capture these circumstances, which could help explain why the model overestimated their prices.
+
+I then used permutation importance to investigate what Gradient Boosting learned. I shuffled one predictor at a time across 3,000 test homes and measured the increase in MAE, averaging five shuffles. If scrambling a variable makes predictions much worse, the model relies heavily on that information.
+
+![The eight most important predictors, ranked by the increase in MAE after shuffling. Orange highlights the two largest increases.](results/importance.png)
+
+Shuffling ZIP code increased MAE by about $52,439, and shuffling living area increased it by $29,987. Location and living area were the most useful predictors for this model. This finding matches my initial expectations.
+
+## Takeaway and limitations
+
+I would choose Gradient Boosting to predict house prices because it had the lowest validation MAE and was the most accurate model on the test set. The improvement over linear regression shows that the more flexible model helped in this sample. However, prediction errors were smaller for homes priced between $100,000 and $500,000. The model tended to overestimate low-price homes and underestimate expensive homes.
+
+For further model improvement, there may be other variables that affect housing prices. For example, two homes in the same ZIP code with similar sizes may sell for different prices if one is on a quiet residential street and the other faces a busy road. Our predictors do not capture these differences in the immediate surroundings. Property characteristics also come from a current snapshot, so they may reflect renovations completed after the recorded sale. Finally, the price filter may retain transfers between relatives or other sales that do not reflect market prices.

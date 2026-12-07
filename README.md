@@ -15,6 +15,7 @@ This repository maintains the blog articles, display images, and Quarto website.
 | Blog 7: Everyday expenses since 2019 | [QMD](blog/posts/post7/index.qmd) | [BLOG7](https://github.com/annzhao-77/BLOG7) |
 | Blog 8: Bootstrap and statistical inference | [QMD](blog/posts/post8/index.qmd) | [BLOG8](https://github.com/annzhao-77/BLOG8) |
 | Blog 9: Updating stock forecasts | [QMD](blog/posts/post9/index.qmd) | [BLOG9](https://github.com/annzhao-77/BLOG9) |
+| Blog 10: Predicting Philadelphia home prices | [QMD](blog/posts/post10/index.qmd) | [BLOG10](https://github.com/annzhao-77/BLOG10) |
 
 ## Blog 6: Matching Fathers and Children: A SQL Tutorial in Python
 
@@ -49,6 +50,10 @@ The post compares the classroom XGBoost model, monthly retraining, and a histori
 To update the post, copy `index.qmd`, `results/_table.md`, and `results/portfolio.png` from BLOG9 to `blog/posts/post9/`, preserving the folder structure. The [BLOG9 README](https://github.com/annzhao-77/BLOG9/blob/main/README.md) explains how to regenerate the results.
 
 ## Repository layout
+
+Blog 10 compares linear regression, Random Forest, and histogram-based Gradient Boosting for OPA single-family properties with recorded sales in 2020–2025. It tunes on 2024, refits on 2020–2024, and evaluates on 2025 using MAE and RMSE. Price-band error plots show where predictions fail, and permutation importance explains the model selected on validation data. The article discusses the historical limitations of the current OPA snapshot.
+
+To update Blog 10, copy `BLOG10/index.qmd` and its `results/_metrics.md`, `results/errors_by_price.png`, and `results/importance.png` into `blog/posts/post10/`, preserving relative paths. Then run `quarto render blog/posts/post10/index.qmd`. The analysis and data acquisition instructions are in the BLOG10 README.
 
 - `blog/posts/postN/index.qmd`: article source (Blog 1 uses Untitled.qmd).
 - `blog/posts/postN/figures/`: display images, including analysis plots and illustrations.
